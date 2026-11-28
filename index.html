@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cye'team Barbershop — Набережные Челны</title>
+    <style>
+        :root {
+            --bg-dark: #0f0f11;
+            --bg-card: #18181c;
+            --accent: #d4a359;
+            --accent-hover: #e5b76e;
+            --text-main: #ffffff;
+            --text-muted: #a0a0ab;
+            --border: #2a2a32;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg-dark); color: var(--text-main); line-height: 1.6; overflow-x: hidden; }
+        a { text-decoration: none; color: inherit; }
+        .container { max-width: 1140px; margin: 0 auto; padding: 0 20px; position: relative; z-index: 2; }
+
+        header { position: fixed; top: 0; left: 0; width: 100%; background: rgba(15, 15, 17, 0.88); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); z-index: 1000; padding: 16px 0; }
+        .nav-wrapper { display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 24px; font-weight: 900; letter-spacing: 1px; }
+        .logo span { color: var(--accent); }
+        .nav-links { display: flex; gap: 28px; font-size: 14px; font-weight: 600; color: var(--text-muted); }
+        .nav-links a:hover { color: var(--text-main); }
+
+        .btn { position: relative; overflow: hidden; display: inline-block; background: var(--accent); color: #0f0f11; font-weight: 700; padding: 12px 24px; border-radius: 6px; font-size: 14px; text-transform: uppercase; cursor: pointer; border: none; transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease; }
+        .btn::before { content: ''; position: absolute; top: 0; left: -100%; width: 60%; height: 100%; background: linear-gradient(120deg, transparent, rgba(255,255,255,0.45), transparent); transition: left 0.55s ease; }
+        .btn:hover::before { left: 130%; }
+        .btn:hover { background: var(--accent-hover); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(212, 163, 89, 0.35); }
+        .btn-outline { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+        .btn-outline:hover { background: var(--accent); color: #0f0f11; }
+
+        @keyframes gridMove {
+            0% { background-position: 0 0; }
+            100% { background-position: 48px 48px; }
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(212, 163, 89, 0.55); }
+            50% { box-shadow: 0 0 0 14px rgba(212, 163, 89, 0); }
+        }
+
+        .hero { position: relative; padding: 160px 0 100px; border-bottom: 1px solid var(--border); overflow: hidden; }
+        .hero::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(to right, rgba(212, 163, 89, 0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(212, 163, 89, 0.08) 1px, transparent 1px); background-size: 48px 48px; mask-image: radial-gradient(circle at 65% 40%, black 20%, transparent 75%); -webkit-mask-image: radial-gradient(circle at 65% 40%, black 20%, transparent 75%); animation: gridMove 4s linear infinite; z-index: 1; }
+        .badge { display: inline-block; background: rgba(212, 163, 89, 0.15); color: var(--accent); padding: 6px 14px; border-radius: 50px; font-size: 12px; font-weight: 700; margin-bottom: 20px; animation: fadeUp 0.6s ease both; }
+        .hero h1 { font-size: clamp(32px, 5vw, 54px); font-weight: 900; line-height: 1.15; margin-bottom: 20px; max-width: 720px; animation: fadeUp 0.7s ease 0.1s both; }
+        .hero p { font-size: 17px; color: var(--text-muted); margin-bottom: 32px; max-width: 600px; animation: fadeUp 0.7s ease 0.2s both; }
+        .hero-actions { display: flex; flex-wrap: wrap; gap: 16px; animation: fadeUp 0.7s ease 0.3s both; }
+        .section { padding: 80px 0; border-bottom: 1px solid var(--border); }
+        .section h2 { font-size: 30px; font-weight: 900; margin-bottom: 10px; }
+        .section-sub { color: var(--text-muted); margin-bottom: 40px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; perspective: 1000px; }
+
+        .card { position: relative; overflow: hidden; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; opacity: 0; transform: translateY(30px); transform-style: preserve-3d; transition: opacity 0.6s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.15s ease-out; }
+        .card.visible { opacity: 1; transform: translateY(0); }
+        .card::after { content: ''; position: absolute; inset: 0; background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgba(212, 163, 89, 0.14), transparent 70%); opacity: 0; transition: opacity 0.3s ease; pointer-events: none; }
+        .card:hover { border-color: var(--accent); box-shadow: 0 18px 36px rgba(0, 0, 0, 0.55); }
+        .card:hover::after { opacity: 1; }
+
+        .price-top { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 12px; font-size: 18px; font-weight: 700; }
+        .price-cost { color: var(--accent); white-space: nowrap; }
+        .price-desc { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; }
+        .price-link { font-size: 13px; font-weight: 700; color: var(--accent); display: inline-flex; align-items: center; gap: 6px; transition: gap 0.25s ease; }
+        .card:hover .price-link { gap: 12px; }
+
+        .location-info { list-style: none; margin: 16px 0 24px; color: var(--text-muted); font-size: 14px; }
+        .location-info li { margin-bottom: 8px; }
+        .location-info strong { color: var(--text-main); }
+
+        footer { background: #0a0a0c; padding: 40px 0 90px; color: var(--text-muted); font-size: 14px; }
+        .footer-flex { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 20px; }
+        .floating-book { position: fixed; bottom: 24px; right: 24px; background: var(--accent); color: #0f0f11; font-weight: 800; padding: 16px 26px; border-radius: 50px; z-index: 999; font-size: 14px; text-transform: uppercase; animation: pulseGlow 2.4s infinite; transition: transform 0.25s ease; }
+        .floating-book:hover { transform: scale(1.06); }
+
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.82); backdrop-filter: blur(8px); z-index: 2000; align-items: center; justify-content: center; padding: 16px; }
+        .modal-overlay.open { display: flex; animation: fadeUp 0.25s ease; }
+        .modal-box { background: var(--bg-card); border: 1px solid var(--accent); border-radius: 14px; width: 100%; max-width: 520px; height: 82vh; max-height: 720px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8); }
+        .modal-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; border-bottom: 1px solid var(--border); background: #121215; }
+        .modal-head span { font-weight: 800; font-size: 15px; color: var(--accent); }
+        .modal-actions { display: flex; align-items: center; gap: 14px; }
+        .modal-ext { font-size: 12px; color: var(--text-muted); text-decoration: underline; }
+        .modal-close { background: none; border: none; color: #fff; font-size: 24px; cursor: pointer; line-height: 1; }
+        .modal-frame { flex: 1; width: 100%; border: none; background: #fff; }
+        @media (max-width: 768px) { .nav-links { display: none; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container nav-wrapper">
+            <a href="#" class="logo">CYE'<span>TEAM</span></a>
+            <nav class="nav-links">
+                <a href="#services">Услуги и цены</a>
+                <a href="#locations">Адреса</a>
+                <a href="tel:+79506671167">+7 (950) 667-11-67</a>
+            </nav>
+            <a href="https://yclients.com" class="btn js-book">Записаться</a>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <div class="badge">Барбершоп - Набережные Челны</div>
+            <h1>Мужская территория стиля и точных стрижек</h1>
+            <p>Стрижем, бреем и подбираем уход без лишних вопросов. Зерновой кофе, чай, согревающие напитки и PlayStation 4 в уютной мужской атмосфере.</p>
+            <div class="hero-actions">
+                <a href="https://yclients.com" class="btn js-book">Онлайн-запись YCLIENTS</a>
+                <a href="#services" class="btn btn-outline">Смотреть прайс</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="services">
+        <div class="container">
+            <h2>Услуги и стоимость</h2>
+            <p class="section-sub">Выберите услугу и запишитесь в пару кликов прямо на сайте</p>
+            <div class="grid">
+                <div class="card">
+                    <div>
+                        <div class="price-top"><span>Мужская стрижка</span><span class="price-cost">от 1 200 руб.</span></div>
+                        <p class="price-desc">Мытье головы до и после, стрижка любой сложности с учетом формы головы, укладка стайлингом.</p>
+                    </div>
+                    <a href="https://yclients.com" class="price-link js-book">Записаться на услугу →</a>
+                </div>
+                <div class="card">
+                    <div>
+                        <div class="price-top"><span>Оформление бороды</span><span class="price-cost">1 000 руб.</span></div>
+                        <p class="price-desc">Создание четких контуров машинкой и лезвием, распаривание горячим полотенцем, уход маслом.</p>
+                    </div>
+                    <a href="https://yclients.com" class="price-link js-book">Записаться на услугу →</a>
+                </div>
+                <div class="card">
+                    <div>
+                        <div class="price-top"><span>Стрижка + камуфляж</span><span class="price-cost">2 500 руб.</span></div>
+                        <p class="price-desc">Полноценная мужская стрижка и естественное тонирование седины без эффекта окрашенных волос.</p>
+                    </div>
+                    <a href="https://yclients.com" class="price-link js-book">Записаться на услугу →</a>
+                </div>
+                <div class="card">
+                    <div>
+                        <div class="price-top"><span>Уход за лицом (3 этапа)</span><span class="price-cost">от 1 000 руб.</span></div>
+                        <p class="price-desc">Глубокое очищение, скрабирование, питательная маска, горячие полотенца и массаж лица.</p>
+                    </div>
+                    <a href="https://yclients.com" class="price-link js-book">Записаться на услугу →</a>
+                </div>
+                <div class="card">
+                    <div>
+                        <div class="price-top"><span>Укладка волос</span><span class="price-cost">1 000 руб.</span></div>
+                        <p class="price-desc">Мытье головы и профессиональная укладка перед важным событием или встречей.</p>
+                    </div>
+                    <a href="https://yclients.com" class="price-link js-book">Записаться на услугу →</a>
+                </div>
+                <div class="card">
+                    <div>
+                        <div class="price-top"><span>Восковая депиляция</span><span class="price-cost">400 руб.</span></div>
+                        <p class="price-desc">Быстрое и аккуратное удаление нежелательных волос в зоне носа, ушей или коррекция бровей.</p>
+                    </div>
+                    <a href="https://yclients.com" class="price-link js-book">Записаться на услугу →</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="locations">
+        <div class="container">
+            <h2>Наши адреса в Набережных Челнах</h2>
+            <p class="section-sub">Работаем ежедневно с 10:00 до 20:00 по предварительной записи</p>
+            <div class="grid">
+                <div class="card">
+                    <div>
+                        <h3>Филиал на Сююмбике (41-й комплекс)</h3>
+                        <ul class="location-info">
+                            <li><strong>Адрес:</strong> пр-т Сююмбике, 41/03В (здание «Галатея», 2 этаж)</li>
+                            <li><strong>Телефон:</strong> <a href="tel:+79506671167">+7 (950) 667-11-67</a></li>
+                        </ul>
+                    </div>
+                    <a href="https://yclients.com" class="btn js-book">Записаться онлайн</a>
+                </div>
+                <div class="card">
+                    <div>
+                        <h3>Филиал на Раскольникова (35-й комплекс)</h3>
+                        <ul class="location-info">
+                            <li><strong>Адрес:</strong> ул. Раскольникова, 32 (35-й комплекс, 6/3, 1 этаж)</li>
+                            <li><strong>Телефон:</strong> <a href="tel:+79506671167">+7 (950) 667-11-67</a></li>
+                        </ul>
+                    </div>
+                    <a href="https://yclients.com" class="btn js-book">Записаться онлайн</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container footer-flex">
+            <div><strong style="color: #fff;">CYE'TEAM BARBERSHOP</strong> — Набережные Челны</div>
+            <div class="hero-actions">
+                <a href="https://yclients.com" class="js-book">YCLIENTS</a>
+                <a href="https://vk.com" target="_blank" rel="noopener noreferrer">ВКонтакте</a>
+                <a href="tel:+79506671167">+7 (950) 667-11-67</a>
+            </div>
+        </div>
+    </footer>
+
+    <a href="https://yclients.com" class="floating-book js-book">Онлайн-запись</a>
+
+    <div class="modal-overlay" id="yclientsModal">
+        <div class="modal-box">
+            <div class="modal-head">
+                <span>Онлайн-запись Cye'team</span>
+                <div class="modal-actions">
+                    <a href="https://yclients.com" target="_blank" rel="noopener noreferrer" class="modal-ext">Открыть в новой вкладке ↗</a>
+                    <button class="modal-close" id="closeModal" aria-label="Закрыть">&times;</button>
+                </div>
+            </div>
+            <iframe class="modal-frame" id="yclientsFrame" title="Запись YCLIENTS"></iframe>
+        </div>
+    </div>
+
+    <script>
+        const cards = document.querySelectorAll('.card');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry, i) => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => entry.target.classList.add('visible'), (i % 3) * 100);
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.12 });
+
+        cards.forEach(card => {
+            observer.observe(card);
+            card.addEventListener('mousemove', (e) => {
+                const r = card.getBoundingClientRect();
+                const x = e.clientX - r.left;
+                const y = e.clientY - r.top;
+                const rx = ((y / r.height) - 0.5) * -10;
+                const ry = ((x / r.width) - 0.5) * 10;
+                card.style.setProperty('--mx', `${x}px`);
+                card.style.setProperty('--my', `${y}px`);
+                card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-6px)`;
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(900px) rotateX(0) rotateY(0) translateY(0)';
+            });
+        });
+
+        const modal = document.getElementById('yclientsModal');
+        const frame = document.getElementById('yclientsFrame');
+        document.querySelectorAll('.js-book').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (!frame.src) frame.src = 'https://yclients.com';
+                modal.classList.add('open');
+            });
+        });
+        document.getElementById('closeModal').addEventListener('click', () => modal.classList.remove('open'));
+        modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+    </script>
+</body>
+</html>
